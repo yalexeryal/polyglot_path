@@ -1,0 +1,18 @@
+version: '3.8'
+
+services:
+  polyglot-path:
+    build: .
+    container_name: polyglot_path
+    ports:
+      - "8501:8501"
+    volumes:
+      - ./data:/app/data
+      - ./assets:/app/assets
+      - ./polyglot.db:/app/polyglot.db
+    env_file:
+      - .env
+    environment:
+      - STREAMLIT_SERVER_HEADLESS=true
+      - TZ=${TZ:-Europe/Moscow}
+    restart: unless-stopped
