@@ -1,0 +1,279 @@
+"""
+Экран "Комната урока" — прохождение тем из учебников.
+"""
+
+from datetime import datetime
+
+import streamlit as st
+
+from database.database import get_db
+from database.models import TopicProgress
+from modules.ai_service import check_all_exercise_answers
+from modules.textbook_loader import list_available_topics, load_topic
+
+
+def show_lesson_room():
+    """Главная функция страницы уроков."""
+    user_id = st.session_state.get("user_id")
+    if not user_id:
+        st.error("Необходимо войти в систему")
+        return
+
+    st.title("📚 Комната урока")
+
+    topics = list_available_topics()
+    if not topics:
+        st.warning("Пока нет доступных тем. Добавьте JSON-файлы в папку data/textbooks/classic/")
+        return
+
+    # Если тема выбрана, показываем пошаговый урок
+    if "current_topic" in st.session_state:
+        _show_topic_lesson(user_id, st.session_state.current_topic)
+    else:
+        # Иначе показываем список тем
+        st.markdown("### Выберите тему для изучения")
+        for topic_info in topics:
+            with st.container(border=True):
+                col1, col2, col3 = st.columns([3, 1, 1])
+
+                with col1:
+                    st.markdown(f"**{topic_info['title']}**")
+                    st.caption(f"Уровень: {topic_info['level']} | Упражнений: {topic_info['exercises_count']}")
+
+                with col2:
+                    progress = _get_user_progress(user_id, topic_info["textbook_id"], topic_info["topic_id"])
+                    if progress:
+                        st.metric("Прогресс", f"{progress.score}%")
+                    else:
+                        st.caption("Не начато")
+
+                with col3:
+                    if st.button("📖 Начать", key=f"start_{topic_info['topic_id']}", use_container_width=True):
+                        st.session_state.current_topic = {
+                            "textbook_id": topic_info["textbook_id"],
+                            "topic_id": topic_info["topic_id"],
+                        }
+                        st.session_state.lesson_step = "theory"
+                        st.session_state.exercise_answers = {}
+                        st.rerun()
+
+
+def _get_user_progress(user_id: int, textbook_id: str, topic_id: str):
+    """Получает прогресс пользователя по теме."""
+    db = get_db()
+    return db.query(TopicProgress).filter(
+        TopicProgress.user_id == user_id,
+        TopicProgress.textbook_id == textbook_id,
+        TopicProgress.topic_id == topic_id
+    ).first()
+
+
+def _show_topic_lesson(user_id: int, topic_info: dict):
+    """Показывает урок по выбранной теме."""
+    topic_data = load_topic(topic_info["textbook_id"], topic_info["topic_id"])
+
+    if not topic_data:
+        st.error("Не удалось загрузить тему")
+        if st.button("← Назад к списку тем"):
+            del st.session_state.current_topic
+            st.rerun()
+        return
+
+    st.markdown(f"## 📖 {topic_data['metadata']['title']}")
+    st.caption(f"Источник: {topic_data['metadata']['source']}")
+    st.markdown("---")
+
+    # Инициализируем шаг, если его нет
+    if "lesson_step" not in st.session_state:
+        st.session_state.lesson_step = "theory"
+    if "exercise_answers" not in st.session_state:
+        st.session_state.exercise_answers = {}
+
+    step = st.session_state.lesson_step
+
+    # Пошаговая навигация
+    if step == "theory":
+        _show_theory(topic_data)
+    elif step == "exercises":
+        _show_exercises(user_id, topic_data)
+    elif step == "results":
+        _show_results(user_id, topic_data)
+
+
+def _show_theory(topic_data: dict):
+    """Показывает теоретический материал."""
+    st.markdown("### 📚 Грамматические правила")
+    for i, rule in enumerate(topic_data.get("grammar_rules", []), 1):
+        st.markdown(f"**{i}.** {rule}")
+
+    st.markdown("---")
+    st.markdown("### 🔤 Словарь для изучения")
+    vocab = topic_data.get("vocabulary", [])
+    if vocab:
+        cols = st.columns(2)
+        for i, word in enumerate(vocab):
+            with cols[i % 2]:
+                st.markdown(f"- **{word['en']}** — {word['ru']}")
+
+    st.markdown("---")
+    col1, col2 = st.columns([1, 4])
+    with col1:
+        if st.button("← Назад", disabled=True):
+            pass
+    with col2:
+        if st.button("Перейти к упражнениям →", type="primary"):
+            st.session_state.lesson_step = "exercises"
+            st.session_state.exercise_answers = {}
+            st.rerun()
+
+
+def _show_exercises(user_id: int, topic_data: dict):
+    """Показывает упражнения для выполнения."""
+    exercises = topic_data.get("exercises", [])
+    if not exercises:
+        st.warning("В этой теме нет упражнений")
+        return
+
+    st.markdown("### ✍️ Упражнения")
+    st.info("Введите пропущенное слово или полную форму ответа. Регистр не важен.")
+
+    for i, exercise in enumerate(exercises, 1):
+        st.markdown(f"#### Упражнение {i}: {exercise['instruction']}")
+
+        for j, sentence in enumerate(exercise.get("sentences", []), 1):
+            question_key = f"ex_{exercise['id']}_{j}"
+            display_text = sentence["text"].replace("(", "___ (").replace(")", ")")
+            st.markdown(f"**{j}.** {display_text}")
+
+            answer = st.text_input(
+                "Ваш ответ:",
+                key=question_key,
+                placeholder="Введите ответ...",
+                value=st.session_state.exercise_answers.get(question_key, "")
+            )
+            st.session_state.exercise_answers[question_key] = answer.strip()
+
+        st.markdown("---")
+
+    col1, col2 = st.columns([1, 4])
+    with col1:
+        if st.button("← К теории"):
+            st.session_state.lesson_step = "theory"
+            st.rerun()
+    with col2:
+        if st.button("✅ Проверить ответы", type="primary"):
+            st.session_state.lesson_step = "results"
+            st.rerun()
+
+
+def _show_results(user_id: int, topic_data: dict):
+    """Показывает результаты выполнения упражнений с проверкой через ИИ."""
+    st.markdown("### ✅ Результаты")
+
+    exercises = topic_data.get("exercises", [])
+    answers = st.session_state.get("exercise_answers", {})
+
+    if not answers or not any(answers.values()):
+        st.warning("Вы ещё не заполнили ни одного ответа.")
+        if st.button("← Вернуться к упражнениям"):
+            st.session_state.lesson_step = "exercises"
+            st.rerun()
+        return
+
+    # Показываем индикатор загрузки, пока ИИ проверяет
+    with st.spinner("🤖 ИИ проверяет ваши ответы... Это может занять несколько секунд."):
+        ai_results = check_all_exercise_answers(user_id, exercises, answers)
+
+    use_simple_check = not ai_results
+
+    correct_count = 0
+    total_count = 0
+
+    for exercise in exercises:
+        st.markdown(f"#### {exercise['instruction']}")
+        for j, sentence in enumerate(exercise.get("sentences", []), 1):
+            question_key = f"ex_{exercise['id']}_{j}"
+            user_answer = answers.get(question_key, "").strip()
+            correct_answer = sentence["answer"]
+            total_count += 1
+
+            if use_simple_check:
+                is_correct = user_answer.lower() == correct_answer.lower()
+                feedback = "Правильно!" if is_correct else f"Правильный ответ: {correct_answer}"
+            else:
+                ai_result = next((r for r in ai_results if r.get("key") == question_key), None)
+                if ai_result:
+                    is_correct = ai_result.get("is_correct", False)
+                    feedback = ai_result.get("feedback", "Нет комментария")
+                else:
+                    is_correct = user_answer.lower() == correct_answer.lower()
+                    feedback = f"Правильный ответ: {correct_answer}"
+
+            if is_correct:
+                correct_count += 1
+                st.success(f"✅ **{sentence['text']}**\n   *Ваш ответ:* {user_answer or '(пусто)'}\n   *{feedback}*")
+            else:
+                st.error(f"❌ **{sentence['text']}**\n   *Ваш ответ:* {user_answer or '(пусто)'}\n   *{feedback}*")
+
+        st.markdown("---")
+
+    score = int(correct_count / total_count * 100) if total_count > 0 else 0
+
+    st.markdown("---")
+    st.markdown(f"### 📊 Ваш результат: **{correct_count}/{total_count}** ({score}%)")
+
+    _save_progress(user_id, topic_data, score)
+
+    if score >= 80:
+        st.success("🎉 Отлично! Вы хорошо усвоили материал!")
+    elif score >= 60:
+        st.info("👍 Хороший результат! Продолжайте практиковаться.")
+    else:
+        st.warning("📚 Рекомендуем повторить теорию и попробовать ещё раз.")
+
+    st.markdown("---")
+    col1, col2, col3 = st.columns([1, 1, 2])
+    with col1:
+        if st.button("← К упражнениям"):
+            st.session_state.lesson_step = "exercises"
+            st.rerun()
+    with col2:
+        if st.button("🔄 Заново"):
+            st.session_state.lesson_step = "theory"
+            st.session_state.exercise_answers = {}
+            st.rerun()
+    with col3:
+        if st.button("← К списку тем", type="primary"):
+            for key in ["current_topic", "lesson_step", "exercise_answers"]:
+                if key in st.session_state:
+                    del st.session_state[key]
+            st.rerun()
+
+
+def _save_progress(user_id: int, topic_data: dict, score: int):
+    """Сохраняет прогресс пользователя в БД."""
+    db = get_db()
+    try:
+        progress = db.query(TopicProgress).filter(
+            TopicProgress.user_id == user_id,
+            TopicProgress.textbook_id == topic_data["metadata"]["textbook_id"],
+            TopicProgress.topic_id == topic_data["metadata"]["topic_id"]
+        ).first()
+
+        if not progress:
+            progress = TopicProgress(
+                user_id=user_id,
+                textbook_id=topic_data["metadata"]["textbook_id"],
+                topic_id=topic_data["metadata"]["topic_id"]
+            )
+            db.add(progress)
+
+        progress.score = score
+        progress.status = "completed" if score >= 60 else "in_progress"
+        progress.completed_at = datetime.utcnow()
+        progress.last_accessed = datetime.utcnow()
+
+        db.commit()
+    except Exception as e:
+        db.rollback()
+        st.error(f"Ошибка сохранения прогресса: {e}")

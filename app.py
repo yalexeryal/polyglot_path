@@ -3,8 +3,9 @@ import streamlit as st
 from database.database import init_db
 from views.auth_page import show_auth_page
 from views.dashboard import show_dashboard
-from views.diagnostic import show_diagnostic_page  # 🆕
+from views.diagnostic import show_diagnostic_page
 from views.family_page import show_family_page
+from views.lesson_room import show_lesson_room
 from views.profile_page import show_profile_page
 
 # Инициализация БД при первом запуске
@@ -39,7 +40,7 @@ else:
         )
 
         # Навигация
-        menu = ["🏠 Главная", "🎓 Диагностика"]  # 🆕 Добавили диагностику
+        menu = ["🏠 Главная", "🎓 Диагностика", "📚 Уроки"]
 
         if user_role == "admin":
             menu.insert(2, "👨‍👩‍👧‍👦 Семья")
@@ -54,8 +55,10 @@ else:
     # Роутинг
     if choice == "🏠 Главная":
         show_dashboard()
-    elif choice == "🎓 Диагностика":  # 🆕
+    elif choice == "🎓 Диагностика":
         show_diagnostic_page()
+    elif choice == "📚 Уроки":
+        show_lesson_room()
     elif choice == "👨‍👩‍👧‍👦 Семья" and user_role == "admin":
         show_family_page()
     elif choice == "👤 Профиль":
