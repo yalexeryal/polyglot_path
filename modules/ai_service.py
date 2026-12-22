@@ -1,132 +1,191 @@
 """
-Сервис для работы с ИИ-провайдером (OpenRouter).
-Реализует многоуровневую логику выбора API-ключа.
+Сервис для работы с YandexGPT через нативный API.
+Используем прямой HTTP-запрос, так как он стабильнее OpenAI-совместимого.
 """
 
-from openai import OpenAI
-from config.settings import settings
+import json
+
+import requests
+
 from config.security import decrypt_api_key
+from config.settings import settings
 from database.database import get_db
-from database.models import User, Family
+from database.models import Family, User
+
+# Нативный эндпоинт YandexGPT
+YANDEX_API_URL = "https://llm.api.cloud.yandex.net/foundationModels/v1/completion"
 
 
 def get_api_key_for_user(user_id: int) -> tuple[str, str]:
-    """
-    Определяет, какой API-ключ использовать для конкретного пользователя.
-
-    Приоритет:
-    1. Личный ключ пользователя (если включен)
-    2. Семейный ключ (от админа)
-    3. Ключ из переменных окружения (.env)
-
-    Returns:
-        tuple: (api_key, source) где source = 'personal' | 'family' | 'env'
-    """
+    """Определяет API-ключ для пользователя (приоритеты: личный → семейный → .env)."""
     db = get_db()
 
-    # 1. Проверяем личный ключ пользователя
+    # 1. Личный ключ пользователя
     user = db.query(User).filter(User.id == user_id).first()
     if user and user.use_personal_key and user.personal_openrouter_key:
         decrypted = decrypt_api_key(user.personal_openrouter_key)
         if decrypted:
-            return decrypted, 'personal'
+            return decrypted, "personal"
 
-    # 2. Проверяем семейный ключ
+    # 2. Семейный ключ
     if user:
         family = db.query(Family).filter(Family.id == user.family_id).first()
         if family and family.openrouter_api_key:
             decrypted = decrypt_api_key(family.openrouter_api_key)
             if decrypted:
-                return decrypted, 'family'
+                return decrypted, "family"
 
-    # 3. Используем ключ из .env
-    if settings.OPENROUTER_API_KEY:
-        return settings.OPENROUTER_API_KEY, 'env'
+    # 3. Ключ из .env (YandexGPT)
+    if settings.YANDEX_API_KEY:
+        return settings.YANDEX_API_KEY, "env"
 
-    # Ключ не найден
     return "", "none"
 
 
-def get_ai_client(user_id: int) -> tuple[OpenAI, str, str]:
+def _call_yandexgpt(
+    api_key: str, messages: list[dict], temperature: float = 0.6, max_tokens: int = 2000
+) -> str:
     """
-    Создает клиент OpenAI с правильным API-ключом.
+    Внутренняя функция: отправляет запрос к нативному API YandexGPT.
+
+    Args:
+        api_key: API-ключ из .env, семьи или личный
+        messages: список сообщений в формате [{"role": "user", "text": "..."}]
+        temperature: температура генерации (0 = детерминированно, 1 = креативно)
+        max_tokens: максимальная длина ответа
 
     Returns:
-        tuple: (client, model, source)
+        str: текст ответа модели
     """
-    api_key, source = get_api_key_for_user(user_id)
+    headers = {
+        "Authorization": f"Api-Key {api_key}",
+        "x-folder-id": settings.YANDEX_FOLDER_ID,
+        "Content-Type": "application/json",
+    }
 
-    if not api_key:
-        raise ValueError(
-            "API-ключ не найден. Пожалуйста, укажите ключ OpenRouter "
-            "в настройках семьи или в файле .env"
-        )
+    data = {
+        "modelUri": f"gpt://{settings.YANDEX_FOLDER_ID}/{settings.YANDEX_MODEL}",
+        "completionOptions": {
+            "stream": False,
+            "temperature": temperature,
+            "maxTokens": str(max_tokens),
+        },
+        "messages": messages,
+    }
 
-    # Модель берем из настроек (пока единую для всех)
-    # В будущем можно хранить модель на уровне пользователя/семьи
-    model = settings.OPENROUTER_MODEL
+    response = requests.post(YANDEX_API_URL, headers=headers, json=data, timeout=60)
 
-    client = OpenAI(
-        base_url=settings.OPENROUTER_BASE_URL,
-        api_key=api_key,
-    )
+    if response.status_code != 200:
+        raise RuntimeError(f"YandexGPT вернул ошибку {response.status_code}: {response.text}")
 
-    return client, model, source
+    result = response.json()
+    return result["result"]["alternatives"][0]["message"]["text"]
 
 
 def check_grammar(user_id: int, user_text: str, context: str) -> str:
     """
-    Проверяет грамматические ошибки в тексте пользователя.
+    Проверяет грамматику в тексте пользователя.
+
+    Args:
+        user_id: ID пользователя (для выбора ключа)
+        user_text: текст с ответами ученика
+        context: описание задания (тема, правила и т.д.)
+
+    Returns:
+        str: разбор ответов с пояснениями на русском
     """
-    client, model, source = get_ai_client(user_id)
+    api_key, source = get_api_key_for_user(user_id)
+    if not api_key:
+        return "❌ API-ключ не найден. Настройте ключ в .env или в профиле."
 
-    system_prompt = """Ты опытный, дружелюбный учитель английского языка. 
-    Проверяй задания внимательно. Хвали за правильные ответы, мягко указывай 
-    на ошибки и кратко объясняй правила на русском языке. 
-    Используй Markdown для форматирования."""
-
-    response = client.chat.completions.create(
-        model=model,
-        messages=[
-            {"role": "system", "content": system_prompt},
-            {"role": "user", "content": f"Контекст задания: {context}\n\nОтветы ученика:\n{user_text}"}
-        ],
-        temperature=0.3,
+    system_prompt = (
+        "Ты опытный, дружелюбный учитель английского языка. "
+        "Проверяй задания внимательно. Хвали за правильные ответы, "
+        "мягко указывай на ошибки и кратко объясняй правила на русском языке. "
+        "Используй Markdown для форматирования."
     )
 
-    return response.choices[0].message.content
+    messages = [
+        {"role": "system", "text": system_prompt},
+        {"role": "user", "text": f"Контекст задания: {context}\n\nОтветы ученика:\n{user_text}"},
+    ]
+
+    return _call_yandexgpt(api_key, messages, temperature=0.3)
 
 
 def generate_lesson(user_id: int, topic: str, weak_spots: list[str]) -> dict:
     """
     Генерирует урок на основе темы и слабых мест ученика.
+
+    Args:
+        user_id: ID пользователя
+        topic: тема урока
+        weak_spots: список слабых мест ученика
+
+    Returns:
+        dict: структура урока в формате JSON
     """
-    client, model, source = get_ai_client(user_id)
+    api_key, source = get_api_key_for_user(user_id)
+    if not api_key:
+        return {"error": "API-ключ не найден"}
+
+    weak_spots_text = ", ".join(weak_spots) if weak_spots else "неизвестны"
 
     prompt = f"""Ты методист, создающий микро-уроки на 30 минут.
 
-    Тема урока: {topic}
-    Слабые места ученика: {', '.join(weak_spots) if weak_spots else 'неизвестны'}
+Тема урока: {topic}
+Слабые места ученика: {weak_spots_text}
 
-    Создай урок в формате JSON со следующими полями:
-    - title: название урока
-    - grammar: {{rule: правило на русском, sentences: [5 предложений с пропусками]}}
-    - vocabulary: {{words: [5 слов с переводом]}}
-    - writing: {{task: задание на письмо}}
+Создай урок СТРОГО в формате JSON со следующими полями:
+{{
+  "title": "название урока",
+  "grammar": {{"rule": "правило на русском", "sentences": ["предложение с ___", ...]}},
+  "vocabulary": {{"words": [{{"en": "word", "ru": "слово"}}, ...]}},
+  "writing": {{"task": "задание на письмо"}}
+}}
 
-    Отвечай ТОЛЬКО валидным JSON, без пояснений."""
+ВАЖНО: Отвечай ТОЛЬКО валидным JSON, без пояснений и markdown-оберток."""
 
-    response = client.chat.completions.create(
-        model=model,
-        messages=[
-            {"role": "system", "content": "Ты методист. Отвечай только валидным JSON."},
-            {"role": "user", "content": prompt}
-        ],
-        temperature=0.5,
-    )
+    messages = [
+        {"role": "system", "text": "Ты методист. Отвечай ТОЛЬКО валидным JSON, без пояснений."},
+        {"role": "user", "text": prompt},
+    ]
 
-    import json
+    content = _call_yandexgpt(api_key, messages, temperature=0.5, max_tokens=1500)
+
+    # Очистка ответа от возможных markdown-оберток
+    content = content.strip()
+    if content.startswith("```"):
+        parts = content.split("```")
+        content = parts[1] if len(parts) > 1 else parts[0]
+        if content.startswith("json"):
+            content = content[4:]
+        content = content.strip()
+
     try:
-        return json.loads(response.choices[0].message.content)
+        return json.loads(content)
     except json.JSONDecodeError:
-        return {"error": "ИИ вернул некорректный JSON"}
+        return {"error": "ИИ вернул некорректный JSON", "raw": content}
+
+
+def test_connection() -> dict:
+    """
+    Тестовый запрос к YandexGPT для проверки работоспособности.
+    Использует ключ из .env.
+    """
+    if not settings.YANDEX_API_KEY or not settings.YANDEX_FOLDER_ID:
+        return {"success": False, "error": "YANDEX_API_KEY или YANDEX_FOLDER_ID не заданы в .env"}
+
+    try:
+        messages = [{"role": "user", "text": "Скажи 'Работает!' одним словом."}]
+        response_text = _call_yandexgpt(
+            settings.YANDEX_API_KEY, messages, temperature=0, max_tokens=20
+        )
+
+        return {
+            "success": True,
+            "model": settings.YANDEX_MODEL,
+            "response": response_text,
+        }
+    except Exception as e:
+        return {"success": False, "error": str(e)}

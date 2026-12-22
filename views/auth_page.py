@@ -1,5 +1,6 @@
 import streamlit as st
-from database.auth import register_user, login_user, join_family
+
+from database.auth import join_family, login_user, register_user
 
 
 def show_auth_page():
@@ -18,15 +19,15 @@ def show_auth_page():
                 st.error("Заполните все поля")
             else:
                 result = login_user(email, password)
-                if result['success']:
-                    st.session_state.user_id = result['user_id']
-                    st.session_state.family_id = result['family_id']
-                    st.session_state.user_role = result['role']
-                    st.session_state.display_name = result['display_name']
+                if result["success"]:
+                    st.session_state.user_id = result["user_id"]
+                    st.session_state.family_id = result["family_id"]
+                    st.session_state.user_role = result["role"]
+                    st.session_state.display_name = result["display_name"]
                     st.success("Вход выполнен!")
                     st.rerun()
                 else:
-                    st.error(result['error'])
+                    st.error(result["error"])
 
     with tab2:
         st.markdown("### Создание новой семьи")
@@ -35,9 +36,7 @@ def show_auth_page():
         display_name = st.text_input("Ваше имя", key="reg_name")
         family_name = st.text_input("Название семьи", key="reg_family")
         max_members = st.selectbox(
-            "Максимум участников",
-            options=[5, 10, 20],
-            key="reg_max_members"
+            "Максимум участников", options=[5, 10, 20], key="reg_max_members"
         )
 
         if st.button("Создать семью", type="primary"):
@@ -49,13 +48,13 @@ def show_auth_page():
                     password=password,
                     display_name=display_name,
                     family_name=family_name,
-                    max_members=max_members
+                    max_members=max_members,
                 )
-                if result['success']:
+                if result["success"]:
                     st.success(f"Семья создана! Код приглашения: {result['invite_code']}")
                     st.info("Теперь войдите в аккаунт")
                 else:
-                    st.error(result['error'])
+                    st.error(result["error"])
 
     with tab3:
         st.markdown("### Присоединение к существующей семье")
@@ -67,7 +66,7 @@ def show_auth_page():
             "Ваша роль",
             options=["member", "child"],
             format_func=lambda x: "Взрослый участник" if x == "member" else "Ребенок",
-            key="join_role"
+            key="join_role",
         )
 
         if st.button("Присоединиться", type="primary"):
@@ -79,10 +78,10 @@ def show_auth_page():
                     password=password,
                     display_name=display_name,
                     invite_code=invite_code,
-                    role=role
+                    role=role,
                 )
-                if result['success']:
+                if result["success"]:
                     st.success("Вы присоединились к семье!")
                     st.info("Теперь войдите в аккаунт")
                 else:
-                    st.error(result['error'])
+                    st.error(result["error"])

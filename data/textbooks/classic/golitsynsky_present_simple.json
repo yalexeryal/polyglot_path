@@ -1,0 +1,62 @@
+{
+  "metadata": {
+    "textbook_id": "golitsynsky_beginner",
+    "topic_id": "present_simple_basic",
+    "title": "Present Simple (Настоящее простое время)",
+    "level": "A1-A2",
+    "source": "Голицынский Ю.Б., Грамматика, начальный курс, раздел 6"
+  },
+  "grammar_rules": [
+    "Present Simple используется для описания регулярных, повторяющихся действий или фактов (every day, usually, often).",
+    "В утвердительных предложениях в 3-м лице единственного числа (he, she, it) к глаголу добавляется окончание -s или -es.",
+    "Для построения отрицаний и вопросов используются вспомогательные глаголы do (для I, you, we, they) и does (для he, she, it).",
+    "После do/does основной глагол всегда стоит в начальной форме (без окончания -s)."
+  ],
+  "vocabulary": [
+    {"en": "to go", "ru": "ходить, ездить"},
+    {"en": "to watch", "ru": "смотреть"},
+    {"en": "to study", "ru": "учиться, изучать"},
+    {"en": "to live", "ru": "жить"},
+    {"en": "every day", "ru": "каждый день"},
+    {"en": "usually", "ru": "обычно"}
+  ],
+  "exercises": [
+    {
+      "id": "ex_1",
+      "type": "fill_gap",
+      "instruction": "Раскройте скобки, поставив глагол в Present Simple.",
+      "sentences": [
+        {"text": "He (to go) to school every day.", "answer": "goes"},
+        {"text": "They (to watch) TV in the evening.", "answer": "watch"},
+        {"text": "My sister (to study) English at school.", "answer": "studies"},
+        {"text": "We (to live) in a big city.", "answer": "live"},
+        {"text": "The lesson (to begin) at 9 o'clock.", "answer": "begins"}
+      ]
+    },
+    {
+      "id": "ex_2",
+      "type": "negative_form",
+      "instruction": "Сделайте следующие предложения отрицательными.",
+      "sentences": [
+        {"text": "I like apples.", "answer": "I do not like apples. / I don't like apples."},
+        {"text": "She plays the piano.", "answer": "She does not play the piano. / She doesn't play the piano."},
+        {"text": "They know the answer.", "answer": "They do not know the answer. / They don't know the answer."}
+      ]
+    },
+    {
+      "id": "ex_3",
+      "type": "question_form",
+      "instruction": "Задайте общие вопросы к следующим предложениям.",
+      "sentences": [
+        {"text": "You speak English.", "answer": "Do you speak English?"},
+        {"text": "He works here.", "answer": "Does he work here?"},
+        {"text": "They live in Moscow.", "answer": "Do they live in Moscow?"}
+      ]
+    }
+  ],
+  "answer_keys": {
+    "ex_1": ["goes", "watch", "studies", "live", "begins"],
+    "ex_2": ["I do not like apples.", "I don't like apples.", "She does not play the piano.", "She doesn't play the piano.", "They do not know the answer.", "They don't know the answer."],
+    "ex_3": ["Do you speak English?", "Does he work here?", "Do they live in Moscow?"]
+  }
+}

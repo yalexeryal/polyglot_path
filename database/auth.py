@@ -1,19 +1,22 @@
-from werkzeug.security import generate_password_hash, check_password_hash
-from database.database import get_db
-from database.models import User, Family
-from datetime import datetime, timedelta
 import secrets
+from datetime import datetime, timedelta
+
+from werkzeug.security import check_password_hash, generate_password_hash
+
+from database.database import get_db
+from database.models import Family, User
 
 
-def register_user(email: str, password: str, display_name: str,
-                  family_name: str, max_members: int = 5) -> dict:
+def register_user(
+    email: str, password: str, display_name: str, family_name: str, max_members: int = 5
+) -> dict:
     """Регистрация нового пользователя и создание семьи"""
     db = get_db()
 
     # Проверяем, существует ли email
     existing_user = db.query(User).filter(User.email == email).first()
     if existing_user:
-        return {'success': False, 'error': 'Email уже зарегистрирован'}
+        return {"success": False, "error": "Email уже зарегистрирован"}
 
     # Создаем семью
     family = Family(
@@ -21,7 +24,7 @@ def register_user(email: str, password: str, display_name: str,
         max_members=max_members,
         current_members=1,
         invite_code=generate_invite_code(),
-        invite_code_expires=datetime.utcnow() + timedelta(days=7)
+        invite_code_expires=datetime.utcnow() + timedelta(days=7),
     )
     db.add(family)
     db.flush()  # Получаем ID семьи
@@ -32,8 +35,8 @@ def register_user(email: str, password: str, display_name: str,
         email=email,
         password_hash=generate_password_hash(password),
         display_name=display_name,
-        role='admin',
-        status='active'
+        role="admin",
+        status="active",
     )
     db.add(user)
     db.flush()
@@ -44,10 +47,10 @@ def register_user(email: str, password: str, display_name: str,
     db.commit()
 
     return {
-        'success': True,
-        'user_id': user.id,
-        'family_id': family.id,
-        'invite_code': family.invite_code
+        "success": True,
+        "user_id": user.id,
+        "family_id": family.id,
+        "invite_code": family.invite_code,
     }
 
 
@@ -58,51 +61,53 @@ def login_user(email: str, password: str) -> dict:
     user = db.query(User).filter(User.email == email).first()
 
     if not user:
-        return {'success': False, 'error': 'Пользователь не найден'}
+        return {"success": False, "error": "Пользователь не найден"}
 
-    if user.status != 'active':
-        return {'success': False, 'error': 'Аккаунт неактивен'}
+    if user.status != "active":
+        return {"success": False, "error": "Аккаунт неактивен"}
 
     if not check_password_hash(user.password_hash, password):
-        return {'success': False, 'error': 'Неверный пароль'}
+        return {"success": False, "error": "Неверный пароль"}
 
     # Обновляем last_active
     user.last_active = datetime.utcnow()
     db.commit()
 
     return {
-        'success': True,
-        'user_id': user.id,
-        'family_id': user.family_id,
-        'role': user.role,
-        'display_name': user.display_name
+        "success": True,
+        "user_id": user.id,
+        "family_id": user.family_id,
+        "role": user.role,
+        "display_name": user.display_name,
     }
 
 
-def join_family(email: str, password: str, display_name: str,
-                invite_code: str, role: str = 'member') -> dict:
+def join_family(
+    email: str, password: str, display_name: str, invite_code: str, role: str = "member"
+) -> dict:
     """Присоединение к существующей семье"""
     db = get_db()
 
     # Проверяем код приглашения
-    family = db.query(Family).filter(
-        Family.invite_code == invite_code,
-        Family.invite_code_expires > datetime.utcnow()
-    ).first()
+    family = (
+        db.query(Family)
+        .filter(Family.invite_code == invite_code, Family.invite_code_expires > datetime.utcnow())
+        .first()
+    )
 
     if not family:
-        return {'success': False, 'error': 'Недействительный код приглашения'}
+        return {"success": False, "error": "Недействительный код приглашения"}
 
     if family.invite_code_uses >= family.invite_code_max_uses:
-        return {'success': False, 'error': 'Лимит участников достигнут'}
+        return {"success": False, "error": "Лимит участников достигнут"}
 
     if family.current_members >= family.max_members:
-        return {'success': False, 'error': 'Семья заполнена'}
+        return {"success": False, "error": "Семья заполнена"}
 
     # Проверяем email
     existing_user = db.query(User).filter(User.email == email).first()
     if existing_user:
-        return {'success': False, 'error': 'Email уже зарегистрирован'}
+        return {"success": False, "error": "Email уже зарегистрирован"}
 
     # Создаем пользователя
     user = User(
@@ -111,7 +116,7 @@ def join_family(email: str, password: str, display_name: str,
         password_hash=generate_password_hash(password),
         display_name=display_name,
         role=role,
-        status='active'
+        status="active",
     )
     db.add(user)
 
@@ -121,11 +126,7 @@ def join_family(email: str, password: str, display_name: str,
 
     db.commit()
 
-    return {
-        'success': True,
-        'user_id': user.id,
-        'family_id': family.id
-    }
+    return {"success": True, "user_id": user.id, "family_id": family.id}
 
 
 def generate_invite_code() -> str:

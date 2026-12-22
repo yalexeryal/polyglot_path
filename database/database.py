@@ -1,14 +1,11 @@
 from sqlalchemy import create_engine, event
 from sqlalchemy.orm import sessionmaker
+
 from database.models import Base
 
-DATABASE_URL = 'sqlite:///polyglot.db'
+DATABASE_URL = "sqlite:///polyglot.db"
 
-engine = create_engine(
-    DATABASE_URL,
-    connect_args={'check_same_thread': False},
-    pool_pre_ping=True
-)
+engine = create_engine(DATABASE_URL, connect_args={"check_same_thread": False}, pool_pre_ping=True)
 
 
 # Включаем WAL mode для лучшей производительности SQLite

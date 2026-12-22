@@ -28,6 +28,10 @@ ENV/
 # uv
 .uv/
 
+# Инструменты разработки
+.ruff_cache/
+.mypy_cache/
+
 # База данных
 *.db
 *.db-journal
@@ -36,7 +40,6 @@ ENV/
 polyglot.db
 
 # Данные
-data/textbooks/
 data/backups/
 assets/videos/
 assets/audio/

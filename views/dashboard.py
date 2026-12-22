@@ -1,10 +1,11 @@
 import streamlit as st
-from database.auth import get_user_by_id, get_family_by_id
+
+from database.auth import get_family_by_id, get_user_by_id
 from database.family_manager import get_family_members
 
 
 def show_dashboard():
-    user_id = st.session_state.get('user_id')
+    user_id = st.session_state.get("user_id")
     if not user_id:
         st.error("Необходимо войти в систему")
         return
@@ -47,11 +48,12 @@ def show_dashboard():
     st.markdown("---")
 
     # Показываем участников семьи для admin
-    if user.role == 'admin':
+    if user.role == "admin":
         st.markdown("### 👨‍👩‍👧‍👦 Участники семьи")
         members = get_family_members(user.family_id)
 
         for member in members:
-            role_emoji = "👑" if member.role == "admin" else "👤" if member.role == "member" else "👦"
+            role_emoji = (
+                "👑" if member.role == "admin" else "👤" if member.role == "member" else "👦"
+            )
             st.write(f"{role_emoji} **{member.display_name}** ({member.email})")
-            

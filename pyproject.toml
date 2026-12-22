@@ -23,6 +23,7 @@ dependencies = [
     "python-dateutil>=2.8.2",
     "python-dotenv>=1.0.0",        # 🆕 Для загрузки .env
     "cryptography>=41.0.0",        # 🆕 Для шифрования API-ключей в БД
+    "openai>=3.74.1",
 ]
 
 [project.optional-dependencies]
@@ -80,3 +81,8 @@ line-ending = "auto"
 testpaths = ["tests"]
 python_files = ["test_*.py"]
 addopts = "-v --cov=database --cov=pages --cov-report=term-missing"
+
+[dependency-groups]
+dev = [
+    "ruff>=0.17.8",
+]
