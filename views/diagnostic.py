@@ -274,7 +274,7 @@ def _show_results():
     # Уровень
     level = analysis.get("level", "A0")
     level_descriptions = {
-        "A0": "🌱 Начинающий (полный нopus)",
+        "A0": "🌱 Начинающий (полный ноль)",  # 🆕 Исправлена опечатка
         "A1": "🌿 Beginner (начальный)",
         "A2": "🌳 Elementary (базовый)",
         "B1": "🌲 Intermediate (средний)",
@@ -300,18 +300,26 @@ def _show_results():
     st.markdown("### 💬 Разбор от ИИ-методиста")
     st.info(analysis.get("feedback", "Разбор не доступен"))
 
-    # Сильные и слабые стороны
+    # 🆕 Надежное отображение сильных и слабых сторон (защита от строки вместо списка)
     col1, col2 = st.columns(2)
+
     with col1:
         st.markdown("### ✅ Сильные стороны")
-        for spot in analysis.get("strong_spots", []):
-            st.markdown(f"- {spot}")
-    with col2:
-        st.markdown("### 🎯 Что подтянуть")
-        for spot in analysis.get("weak_spots", []):
+        strong_spots = analysis.get("strong_spots", [])
+        if isinstance(strong_spots, str):
+            strong_spots = [s.strip() for s in strong_spots.split('\n') if s.strip()]
+        for spot in strong_spots:
             st.markdown(f"- {spot}")
 
-    # 🆕 БЛОК ВЫБОРА ИСТОЧНИКА ОБУЧЕНИЯ
+    with col2:
+        st.markdown("### 🎯 Что подтянуть")
+        weak_spots = analysis.get("weak_spots", [])
+        if isinstance(weak_spots, str):
+            weak_spots = [s.strip() for s in weak_spots.split('\n') if s.strip()]
+        for spot in weak_spots:
+            st.markdown(f"- {spot}")
+
+    # БЛОК ВЫБОРА ИСТОЧНИКА ОБУЧЕНИЯ
     st.markdown("---")
     st.markdown("### 📚 Выберите основной источник для обучения")
     st.caption("Это поможет нам адаптировать темы и упражнения плана под ваши реальные нужды.")
