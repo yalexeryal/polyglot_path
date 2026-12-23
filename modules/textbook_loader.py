@@ -8,21 +8,22 @@ from pathlib import Path
 
 def list_available_topics() -> list[dict]:
     """
-    Возвращает список всех доступных тем из папки data/textbooks/classic/.
+    Возвращает список всех доступных тем из папки data/textbooks/classic/ (рекурсивно).
     """
     topics_dir = Path("data/textbooks/classic")
     if not topics_dir.exists():
         return []
 
     topics = []
-    for file_path in topics_dir.glob("*.json"):
+    # Рекурсивный поиск всех JSON файлов во всех подпапках
+    for file_path in topics_dir.rglob("*.json"):
         try:
             with open(file_path, encoding="utf-8") as f:
                 data = json.load(f)
 
             topics.append(
                 {
-                    "file": file_path.name,
+                    "file": str(file_path.relative_to(topics_dir)),  # Относительный путь
                     "textbook_id": data["metadata"]["textbook_id"],
                     "topic_id": data["metadata"]["topic_id"],
                     "title": data["metadata"]["title"],
@@ -38,17 +39,19 @@ def list_available_topics() -> list[dict]:
 
 def load_topic(textbook_id: str, topic_id: str) -> dict | None:
     """
-    Загружает конкретную тему из JSON.
+    Загружает конкретную тему из JSON (рекурсивный поиск).
     """
     topics_dir = Path("data/textbooks/classic")
-    for file_path in topics_dir.glob("*.json"):
+
+    # Рекурсивный поиск во всех подпапках
+    for file_path in topics_dir.rglob("*.json"):
         try:
             with open(file_path, encoding="utf-8") as f:
                 data = json.load(f)
 
             if (
-                data["metadata"]["textbook_id"] == textbook_id
-                and data["metadata"]["topic_id"] == topic_id
+                    data["metadata"]["textbook_id"] == textbook_id
+                    and data["metadata"]["topic_id"] == topic_id
             ):
                 return data
         except (json.JSONDecodeError, KeyError):

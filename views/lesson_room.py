@@ -118,8 +118,11 @@ def _show_theory(topic_data: dict):
     st.markdown("---")
     col1, col2 = st.columns([1, 4])
     with col1:
-        if st.button("← Назад", disabled=True):
-            pass
+        if st.button("← К списку тем"):
+            for key in ["current_topic", "lesson_step", "exercise_answers"]:
+                if key in st.session_state:
+                    del st.session_state[key]
+            st.rerun()
     with col2:
         if st.button("Перейти к упражнениям →", type="primary"):
             st.session_state.lesson_step = "exercises"
@@ -129,6 +132,14 @@ def _show_theory(topic_data: dict):
 
 def _show_exercises(user_id: int, topic_data: dict):
     """Показывает упражнения для выполнения."""
+
+    # 🆕 Кнопка выхода доступна на каждом шаге
+    if st.button("← К списку тем"):
+        for key in ["current_topic", "lesson_step", "exercise_answers"]:
+            if key in st.session_state:
+                del st.session_state[key]
+        st.rerun()
+
     exercises = topic_data.get("exercises", [])
     if not exercises:
         st.warning("В этой теме нет упражнений")

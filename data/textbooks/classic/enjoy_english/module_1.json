@@ -1,0 +1,62 @@
+{
+  "metadata": {
+    "textbook_id": "enjoy_english_5",
+    "topic_id": "module_1",
+    "title": "Enjoy English 5 — Module 1: School Days",
+    "level": "A2",
+    "source": "Кауфман М.Ю., Кауфман К.И. Enjoy English 5, Module 1"
+  },
+  "grammar_rules": [
+    "В этом модуле мы повторяем Present Simple и учимся говорить о школьной жизни.",
+    "Используем наречия частотности: always (всегда), often (часто), sometimes (иногда), never (никогда).",
+    "Наречия частотности ставятся перед основным глаголом, но после глагола to be.",
+    "Для вопросов о расписании используем: What time...? / When...?"
+  ],
+  "vocabulary": [
+    {"en": "school subject", "ru": "школьный предмет"},
+    {"en": "timetable", "ru": "расписание"},
+    {"en": "lesson", "ru": "урок"},
+    {"en": "break", "ru": "перемена"},
+    {"en": "homework", "ru": "домашнее задание"},
+    {"en": "to start", "ru": "начинаться"},
+    {"en": "to finish", "ru": "заканчиваться"}
+  ],
+  "exercises": [
+    {
+      "id": "ex_1",
+      "type": "fill_gap",
+      "instruction": "Вставьте наречие частотности в правильное место.",
+      "sentences": [
+        {"text": "I (always) do my homework.", "answer": "I always do my homework."},
+        {"text": "She (often) reads books.", "answer": "She often reads books."},
+        {"text": "They (never) are late.", "answer": "They are never late."},
+        {"text": "We (sometimes) play football.", "answer": "We sometimes play football."}
+      ]
+    },
+    {
+      "id": "ex_2",
+      "type": "fill_gap",
+      "instruction": "Раскройте скобки, поставив глагол в правильную форму.",
+      "sentences": [
+        {"text": "My lessons (to start) at 9 o'clock.", "answer": "start"},
+        {"text": "School (to finish) at 3 o'clock.", "answer": "finishes"},
+        {"text": "We (to have) six lessons every day.", "answer": "have"}
+      ]
+    },
+    {
+      "id": "ex_3",
+      "type": "question_form",
+      "instruction": "Задайте вопросы по образцу.",
+      "sentences": [
+        {"text": "School starts at 9 o'clock. (What time...?)", "answer": "What time does school start?"},
+        {"text": "I have Maths on Monday. (When...?)", "answer": "When do you have Maths?"},
+        {"text": "She finishes lessons at 3 o'clock. (What time...?)", "answer": "What time does she finish lessons?"}
+      ]
+    }
+  ],
+  "answer_keys": {
+    "ex_1": ["I always do my homework.", "She often reads books.", "They are never late.", "We sometimes play football."],
+    "ex_2": ["start", "finishes", "have"],
+    "ex_3": ["What time does school start?", "When do you have Maths?", "What time does she finish lessons?"]
+  }
+}
