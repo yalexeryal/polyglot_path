@@ -11,6 +11,7 @@ from config.security import decrypt_api_key
 from config.settings import settings
 from database.database import get_db
 from database.models import Family, User
+from modules.answer_checker import AnswerChecker
 
 # Нативный эндпоинт YandexGPT
 YANDEX_API_URL = "https://llm.api.cloud.yandex.net/foundationModels/v1/completion"
@@ -190,69 +191,101 @@ def test_connection() -> dict:
     except Exception as e:
         return {"success": False, "error": str(e)}
 
+
+
 def check_all_exercise_answers(user_id: int, exercises: list[dict], user_answers: dict[str, str]) -> list[dict]:
     """
-    Проверяет все ответы на упражнения через YandexGPT за один запрос.
+    Проверяет ответы: сначала локально через AnswerChecker,
+    затем через YandexGPT только для ответов с реальными ошибками.
     """
     api_key, source = get_api_key_for_user(user_id)
     if not api_key:
-        return []  # Вернем пустой список, чтобы сработал fallback на простую проверку
+        return []
 
+    results = []
     questions_for_ai = []
+    checker = AnswerChecker()
+
+    # 1. Локальная проверка всех ответов
     for exercise in exercises:
         for j, sentence in enumerate(exercise.get("sentences", []), 1):
             question_key = f"ex_{exercise['id']}_{j}"
             user_ans = user_answers.get(question_key, "").strip()
-            correct_ans = sentence["answer"]
+            correct_ans_str = sentence["answer"]
 
-            questions_for_ai.append({
-                "key": question_key,
-                "instruction": exercise["instruction"],
-                "question": sentence["text"],
-                "user_answer": user_ans,
-                "correct_answer": correct_ans
-            })
+            check_result = checker.check(user_ans, correct_ans_str)
 
-    prompt = f"""Ты дружелюбный и очень внимательный учитель английского языка. Твоя задача — проверить ответы ученика и дать точную обратную связь.
+            if not check_result["needs_ai"]:
+                results.append({
+                    "key": question_key,
+                    "is_correct": check_result["is_correct"],
+                    "feedback": check_result["feedback"]
+                })
+            else:
+                questions_for_ai.append({
+                    "key": question_key,
+                    "instruction": exercise["instruction"],
+                    "question": sentence["text"],
+                    "user_answer": check_result["user_answer"],
+                    "correct_answer": check_result["correct_answer"]
+                })
 
-СТРОГИЕ ПРАВИЛА ПРОВЕРКИ:
-1. Сначала мысленно приведи ответ ученика и правильный ответ к нижнему регистру (lowercase) для сравнения смысла.
-2. Если в нижнем регистре ответы совпадают (или являются допустимыми синонимами/сокращениями), но отличаются ТОЛЬКО заглавными/строчными буквами (например, "do you" вместо "Do you" или "i" вместо "I"), то:
-   - Поле "is_correct" должно быть FALSE (так как в английском языке начало предложения и местоимение "I" всегда с большой буквы).
-   - В поле "feedback" напиши ТОЛЬКО про ошибку регистра. НАПРИМЕР: "Грамматика и порядок слов верные, но предложение должно начинаться с заглавной буквы. Правильно: 'Do you speak English?'".
-   - КАТЕГОРИЧЕСКИ ЗАПРЕЩЕНО писать про "порядок слов", "согласование" или другие грамматические ошибки, если единственная разница между ответами — это регистр букв.
-3. Если ответы отличаются по смыслу или грамматике, укажи конкретную ошибку и дай правильный вариант.
+    # 2. Вызов ИИ только для тех ответов, которые не прошли локальную проверку
+    if questions_for_ai and api_key:
+        prompt = f"""Ты опытный, дружелюбный учитель английского языка для русскоговорящих учеников.
+Локальная проверка уже отсеяла ответы, которые верны по смыслу, но имеют ошибки только в регистре или пунктуации.
+Тебе приходят только ответы с реальными грамматическими, лексическими ошибками или опечатками.
 
-Список заданий и ответов ученика:
+Твоя задача:
+1. Оценить, можно ли засчитать ответ ученика (допускаются синонимы или стандартные сокращения, если смысл сохранен).
+2. Если ответ неверный, укажи КОНКРЕТНУЮ ошибку (например: "лишняя -s после does" или "пропущен вопросительный знак").
+3. ОБЯЗАТЕЛЬНО напиши правильный вариант ответа в конце фидбека в формате: "Правильно: [правильный ответ]".
+4. Кратко объясни правило на русском (1-2 предложения) и упомяни, почему русскоязычные часто допускают именно эту ошибку (например: "В русском языке глаголы не изменяются по лицам так явно, поэтому при вспомогательном глаголе does мы часто по привычке оставляем окончание -s").
+
+Список заданий для проверки:
 {json.dumps(questions_for_ai, ensure_ascii=False, indent=2)}
 
 Верни ответ СТРОГО в формате JSON массива объектов:
 [
   {{
     "key": "ex_1_1",
+    "is_correct": true,
+    "feedback": "✅ Засчитано! Допускается такой вариант написания."
+  }},
+  {{
+    "key": "ex_1_2",
     "is_correct": false,
-    "feedback": "Грамматика верная, но предложение должно начинаться с заглавной буквы. Правильно: 'Do you speak English?'"
+    "feedback": "❌ Есть ошибка: [конкретная ошибка]. Правильно: [правильный ответ]. [Краткое объяснение с упоминанием специфики русского языка]."
   }}
 ]
-Только валидный JSON, без пояснений и markdown-оберток."""
+ВАЖНО: Отвечай ТОЛЬКО валидным JSON массивом. Никакого текста до или после JSON. Отвечай строго на русском языке."""
 
-    messages = [
-        {"role": "system", "text": "Ты учитель английского. Отвечай ТОЛЬКО валидным JSON массивом, строго следуя правилам проверки регистра."},
-        {"role": "user", "text": prompt}
-    ]
+        messages = [
+            {"role": "system",
+             "text": "Ты учитель английского для русскоговорящих. Отвечай ТОЛЬКО валидным JSON массивом строго на русском языке."},
+            {"role": "user", "text": prompt}
+        ]
 
-    try:
-        # Снижаем температуру до 0.1 для максимальной детерминированности и строгости
-        content = _call_yandexgpt(api_key, messages, temperature=0.1, max_tokens=1500)
-        content = content.strip()
-        if content.startswith("```"):
-            parts = content.split("```")
-            content = parts[1] if len(parts) > 1 else parts[0]
-            if content.startswith("json"):
-                content = content[4:]
+        try:
+            content = _call_yandexgpt(api_key, messages, temperature=0.1, max_tokens=1000)
             content = content.strip()
+            if content.startswith("```"):
+                parts = content.split("```")
+                content = parts[1] if len(parts) > 1 else parts[0]
+                if content.startswith("json"):
+                    content = content[4:]
+                content = content.strip()
 
-        return json.loads(content)
-    except Exception as e:
-        print(f"AI check failed: {e}")
-        return []
+            ai_results = json.loads(content)
+            results.extend(ai_results)
+
+        except Exception as e:
+            print(f"AI check failed: {e}")
+            for q in questions_for_ai:
+                results.append({
+                    "key": q["key"],
+                    "is_correct": False,
+                    "feedback": f"⚠️ Не удалось проверить ответ ИИ. Правильный ответ: {q['correct_answer']}"
+                })
+
+    return results

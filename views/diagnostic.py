@@ -42,6 +42,8 @@ def show_diagnostic_page():
         _show_analyzing()
     elif st.session_state.test_stage == "results":
         _show_results()
+    elif st.session_state.test_stage == "generating_custom_plan":
+        _show_generating_custom_plan()
     elif st.session_state.test_stage == "plan":
         _show_plan()
 
@@ -264,7 +266,7 @@ def _show_analyzing():
 
 
 def _show_results():
-    """Экран результатов тестирования."""
+    """Экран результатов тестирования и выбора источника обучения."""
     analysis = st.session_state.get("analysis", {})
 
     st.title("📊 Ваши результаты")
@@ -272,7 +274,7 @@ def _show_results():
     # Уровень
     level = analysis.get("level", "A0")
     level_descriptions = {
-        "A0": "🌱 Начинающий (полный ноль)",
+        "A0": "🌱 Начинающий (полный нopus)",
         "A1": "🌿 Beginner (начальный)",
         "A2": "🌳 Elementary (базовый)",
         "B1": "🌲 Intermediate (средний)",
@@ -300,23 +302,110 @@ def _show_results():
 
     # Сильные и слабые стороны
     col1, col2 = st.columns(2)
-
     with col1:
         st.markdown("### ✅ Сильные стороны")
         for spot in analysis.get("strong_spots", []):
             st.markdown(f"- {spot}")
-
     with col2:
         st.markdown("### 🎯 Что подтянуть")
         for spot in analysis.get("weak_spots", []):
             st.markdown(f"- {spot}")
 
-    # Кнопка перехода к плану
+    # 🆕 БЛОК ВЫБОРА ИСТОЧНИКА ОБУЧЕНИЯ
     st.markdown("---")
-    if st.button("📅 Посмотреть план обучения →", type="primary", use_container_width=True):
-        st.session_state.test_stage = "plan"
+    st.markdown("### 📚 Выберите основной источник для обучения")
+    st.caption("Это поможет нам адаптировать темы и упражнения плана под ваши реальные нужды.")
+
+    source_options = {
+        "school_enjoy": "🏫 Школьная программа (например, Enjoy English 5 класс)",
+        "classic_golitsynsky": "📖 Классические тренажеры (сборник упражнений Голицынского)",
+        "self_study": "🎒 Свободное изучение / Самоучитель (общая лексика и грамматика)"
+    }
+
+    # Пытаемся взять предпочтение из анкеты, иначе ставим классический по умолчанию
+    default_source = st.session_state.goals_answers.get("goal_textbook", "classic_golitsynsky")
+    if default_source not in source_options:
+        default_source = "classic_golitsynsky"
+
+    selected_source_key = st.radio(
+        "Предпочитаемый формат:",
+        options=list(source_options.keys()),
+        format_func=lambda x: source_options[x],
+        index=list(source_options.keys()).index(default_source),
+        key="selected_learning_source"
+    )
+
+    # Кнопка перехода к генерации
+    st.markdown("---")
+    if st.button("🚀 Сгенерировать и посмотреть план обучения", type="primary", use_container_width=True):
+        st.session_state.selected_source = selected_source_key
+        st.session_state.test_stage = "generating_custom_plan"
         st.rerun()
 
+
+def _show_generating_custom_plan():
+    """Промежуточный экран генерации плана на основе выбранного источника."""
+    st.title("⏳ Адаптация плана обучения...")
+    st.markdown("Мы подбираем конкретные темы из выбранного источника под ваши слабые места...")
+
+    # Имитация задержки для UX
+    progress = st.progress(0)
+    for i in range(100):
+        import time
+        time.sleep(0.02)
+        progress.progress(i + 1)
+
+    analysis = st.session_state.get("analysis", {})
+    source_key = st.session_state.get("selected_source", "classic_golitsynsky")
+
+    # Генерируем план с учетом выбранного источника (передаем его в study_mode)
+    plan = generate_study_plan(
+        level=analysis.get("level", "A0"),
+        weak_spots=analysis.get("weak_spots", []),
+        strong_spots=analysis.get("strong_spots", []),
+        goals=st.session_state.goals_answers,
+        study_mode=source_key,
+    )
+
+    if "error" in plan:
+        st.error(f"❌ Ошибка генерации плана: {plan['error']}")
+        if st.button("🔙 Назад к результатам"):
+            st.session_state.test_stage = "results"
+            st.rerun()
+        return
+
+    st.session_state.plan = plan
+
+    # 🆕 Обновляем запись StudyPlan в БД (так как план изменился)
+    import json
+
+    from database.database import get_db
+    from database.models import StudyPlan
+
+    user_id = st.session_state.get("user_id")
+    db = get_db()
+
+    try:
+        plan_record = db.query(StudyPlan).filter(StudyPlan.user_id == user_id).first()
+        if plan_record:
+            plan_record.plan_json = json.dumps(plan, ensure_ascii=False)
+            plan_record.approved_at = None  # Сбрасываем аппрув, так как план новый
+        else:
+            # Fallback, если записи вдруг нет
+            new_plan = StudyPlan(
+                user_id=user_id,
+                plan_type="custom",
+                plan_json=json.dumps(plan, ensure_ascii=False)
+            )
+            db.add(new_plan)
+        db.commit()
+    except Exception as e:
+        db.rollback()
+        st.error(f"Ошибка сохранения плана: {e}")
+
+    # Переходим к показу плана
+    st.session_state.test_stage = "plan"
+    st.rerun()
 
 def _show_plan():
     """Экран плана обучения."""
