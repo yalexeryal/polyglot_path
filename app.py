@@ -52,14 +52,22 @@ else:
         st.markdown("---")
         st.caption(f"Семья: {st.session_state.get('family_name', '')}")
 
-    # Роутинг
-    if choice == "🏠 Главная":
-        show_dashboard()
-    elif choice == "🎓 Диагностика":
-        show_diagnostic_page()
-    elif choice == "📚 Уроки":
-        show_lesson_room()
-    elif choice == "👨‍👩‍👧‍👦 Семья" and user_role == "admin":
-        show_family_page()
-    elif choice == "👤 Профиль":
-        show_profile_page()
+    # Проверяем программную навигацию из dashboard
+    if "navigate_to" in st.session_state:
+        nav_target = st.session_state.pop("navigate_to")
+        if nav_target == "lessons":
+            show_lesson_room()
+        elif nav_target == "diagnostic":
+            show_diagnostic_page()
+    else:
+        # Обычный роутинг через radio
+        if choice == "🏠 Главная":
+            show_dashboard()
+        elif choice == "🎓 Диагностика":
+            show_diagnostic_page()
+        elif choice == "📚 Уроки":
+            show_lesson_room()
+        elif choice == "👨‍👩‍👧‍👦 Семья" and user_role == "admin":
+            show_family_page()
+        elif choice == "👤 Профиль":
+            show_profile_page()
