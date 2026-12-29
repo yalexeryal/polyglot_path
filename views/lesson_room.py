@@ -1,5 +1,5 @@
 """
-Экран "Комната урока" — прохождение тем из учебников.
+Экран "Комната урока" — прохождение тем из учебников с улучшенным UI.
 """
 
 from datetime import datetime
@@ -68,6 +68,24 @@ def _get_user_progress(user_id: int, textbook_id: str, topic_id: str):
     ).first()
 
 
+def _show_step_progress(current_step: str):
+    """Отображает визуальный прогресс-бар шагов урока."""
+    steps = ["theory", "exercises", "results"]
+    step_names = {"theory": "📚 Теория", "exercises": "✍️ Упражнения", "results": "✅ Результаты"}
+
+    current_index = steps.index(current_step)
+
+    cols = st.columns(len(steps))
+    for i, step_key in enumerate(steps):
+        with cols[i]:
+            if i < current_index:
+                st.success(step_names[step_key], icon="✅")
+            elif i == current_index:
+                st.info(step_names[step_key], icon="🔹")
+            else:
+                st.caption(step_names[step_key])
+
+
 def _show_topic_lesson(user_id: int, topic_info: dict):
     """Показывает урок по выбранной теме."""
     topic_data = load_topic(topic_info["textbook_id"], topic_info["topic_id"])
@@ -81,6 +99,10 @@ def _show_topic_lesson(user_id: int, topic_info: dict):
 
     st.markdown(f"## 📖 {topic_data['metadata']['title']}")
     st.caption(f"Источник: {topic_data['metadata']['source']}")
+
+    # 🆕 Визуальный прогресс-бар шагов
+    _show_step_progress(st.session_state.get("lesson_step", "theory"))
+
     st.markdown("---")
 
     # Инициализируем шаг, если его нет
@@ -110,10 +132,12 @@ def _show_theory(topic_data: dict):
     st.markdown("### 🔤 Словарь для изучения")
     vocab = topic_data.get("vocabulary", [])
     if vocab:
+        # 🆕 Красивые карточки вместо простого списка
         cols = st.columns(2)
         for i, word in enumerate(vocab):
-            with cols[i % 2]:
-                st.markdown(f"- **{word['en']}** — {word['ru']}")
+            with cols[i % 2], st.container(border=True):
+                st.markdown(f"🇬🇧 **{word['en']}**")
+                st.markdown(f"🇷🇺 *{word['ru']}*")
 
     st.markdown("---")
     col1, col2 = st.columns([1, 4])
