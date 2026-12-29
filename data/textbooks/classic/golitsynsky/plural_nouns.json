@@ -1,0 +1,34 @@
+{
+  "metadata": {
+    "textbook_id": "golitsynsky_beginner",
+    "topic_id": "plural_nouns",
+    "title": "Множественное число существительных",
+    "level": "A0",
+    "source": "Голицынский Ю.Б., Грамматика, начальный курс"
+  },
+  "grammar_rules": [
+    "Обычно для образования множественного числа мы добавляем окончание -s.",
+    "Если слово заканчивается на -s, -x, -ch, -sh, добавляем -es (например, box -> boxes).",
+    "Есть слова-исключения, которые нужно запомнить (man -> men, child -> children)."
+  ],
+  "vocabulary": [
+    {"en": "cat", "ru": "кот", "phonetic": "/kæt/"},
+    {"en": "dog", "ru": "собака", "phonetic": "/dɒɡ/"},
+    {"en": "box", "ru": "коробка", "phonetic": "/bɒks/"},
+    {"en": "bus", "ru": "автобус", "phonetic": "/bʌs/"},
+    {"en": "man", "ru": "мужчина", "phonetic": "/mæn/"},
+    {"en": "woman", "ru": "женщина", "phonetic": "/ˈwʊmən/"}
+  ],
+  "exercises": [
+    {
+      "id": "ex_1",
+      "type": "fill_gap",
+      "instruction": "Напишите слова во множественном числе.",
+      "sentences": [
+        {"text": "One cat, two (cat).", "answer": "cats"},
+        {"text": "One box, three (box).", "answer": "boxes"},
+        {"text": "One man, five (man).", "answer": "men"}
+      ]
+    }
+  ]
+}

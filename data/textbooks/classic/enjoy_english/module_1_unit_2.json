@@ -1,0 +1,44 @@
+{
+  "metadata": {
+    "textbook_id": "enjoy_english_5",
+    "topic_id": "module_1_unit_2",
+    "title": "Enjoy English 5 — Module 1, Unit 2: My Timetable",
+    "level": "A2",
+    "source": "Кауфман М.Ю., Кауфман К.И. Enjoy English 5, Module 1"
+  },
+  "grammar_rules": [
+    "Для询问 времени используем вопрос 'What time is it?' или 'When do you have...?'.",
+    "Предлог 'at' используется с конкретным временем (at 9 o'clock).",
+    "Предлог 'on' используется с днями недели (on Monday).",
+    "Предлог 'in' используется с частями дня (in the morning)."
+  ],
+  "vocabulary": [
+    {"en": "Maths", "ru": "математика", "phonetic": "/mæθs/"},
+    {"en": "Russian", "ru": "русский язык", "phonetic": "/ˈrʌʃn/"},
+    {"en": "PE (Physical Education)", "ru": "физкультура", "phonetic": "/piː ˈiː/"},
+    {"en": "Art", "ru": "рисование/искусство", "phonetic": "/ɑːt/"},
+    {"en": "Music", "ru": "музыка", "phonetic": "/ˈmjuːzɪk/"},
+    {"en": "o'clock", "ru": "часов (ровно)", "phonetic": "/əˈklɒk/"}
+  ],
+  "exercises": [
+    {
+      "id": "ex_1",
+      "type": "fill_gap",
+      "instruction": "Вставьте предлоги (at, on, in).",
+      "sentences": [
+        {"text": "I have Maths (at/on/in) 9 o'clock.", "answer": "at"},
+        {"text": "We have PE (at/on/in) Monday.", "answer": "on"},
+        {"text": "I read books (at/on/in) the evening.", "answer": "in"}
+      ]
+    },
+    {
+      "id": "ex_2",
+      "type": "question_form",
+      "instruction": "Составьте вопросы к выделенным словам.",
+      "sentences": [
+        {"text": "My favourite subject is Art. (What...?)", "answer": "What is your favourite subject?"},
+        {"text": "Lessons start at 8:30. (What time...?)", "answer": "What time do lessons start?"}
+      ]
+    }
+  ]
+}

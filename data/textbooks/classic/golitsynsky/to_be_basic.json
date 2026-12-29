@@ -1,0 +1,36 @@
+{
+  "metadata": {
+    "textbook_id": "golitsynsky_beginner",
+    "topic_id": "to_be_basic",
+    "title": "Глагол to be (быть, являться)",
+    "level": "A0",
+    "source": "Голицынский Ю.Б., Грамматика, начальный курс"
+  },
+  "grammar_rules": [
+    "В английском языке в каждом предложении обязательно должен быть глагол.",
+    "Глагол 'to be' используется, когда мы говорим о том, кто мы есть, где находимся или какие мы.",
+    "Формы глагола: am (для I), is (для he, she, it), are (для we, you, they).",
+    "В отрицаниях добавляем not: I am not, He is not (isn't), They are not (aren't)."
+  ],
+  "vocabulary": [
+    {"en": "I am", "ru": "я есть", "phonetic": "/aɪ æm/"},
+    {"en": "he is", "ru": "он есть", "phonetic": "/hiː ɪz/"},
+    {"en": "she is", "ru": "она есть", "phonetic": "/ʃiː ɪz/"},
+    {"en": "it is", "ru": "оно/это есть", "phonetic": "/ɪt ɪz/"},
+    {"en": "we are", "ru": "мы есть", "phonetic": "/wiː ɑː/"},
+    {"en": "they are", "ru": "они есть", "phonetic": "/ðeɪ ɑː/"}
+  ],
+  "exercises": [
+    {
+      "id": "ex_1",
+      "type": "fill_gap",
+      "instruction": "Вставьте правильную форму глагола to be (am, is, are).",
+      "sentences": [
+        {"text": "I (to be) a student.", "answer": "am"},
+        {"text": "She (to be) very beautiful.", "answer": "is"},
+        {"text": "We (to be) from Russia.", "answer": "are"},
+        {"text": "It (to be) a cat.", "answer": "is"}
+      ]
+    }
+  ]
+}

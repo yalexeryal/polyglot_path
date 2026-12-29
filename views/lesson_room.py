@@ -13,7 +13,7 @@ from modules.textbook_loader import list_available_topics, load_topic
 
 
 def show_lesson_room():
-    """Главная функция страницы уроков."""
+    """Главная функция страницы уроков с фильтрацией и поиском."""
     user_id = st.session_state.get("user_id")
     if not user_id:
         st.error("Необходимо войти в систему")
@@ -30,32 +30,59 @@ def show_lesson_room():
     if "current_topic" in st.session_state:
         _show_topic_lesson(user_id, st.session_state.current_topic)
     else:
-        # Иначе показываем список тем
-        st.markdown("### Выберите тему для изучения")
-        for topic_info in topics:
-            with st.container(border=True):
-                col1, col2, col3 = st.columns([3, 1, 1])
+        # 🆕 Панель фильтров и поиска
+        st.markdown("### 🔍 Найти урок")
 
-                with col1:
-                    st.markdown(f"**{topic_info['title']}**")
-                    st.caption(f"Уровень: {topic_info['level']} | Упражнений: {topic_info['exercises_count']}")
+        col1, col2 = st.columns([1, 2])
 
-                with col2:
-                    progress = _get_user_progress(user_id, topic_info["textbook_id"], topic_info["topic_id"])
-                    if progress:
-                        st.metric("Прогресс", f"{progress.score}%")
-                    else:
-                        st.caption("Не начато")
+        with col1:
+            # Фильтр по учебнику (папке)
+            textbooks = sorted(list(set(t["textbook_id"] for t in topics)))
+            selected_textbook = st.selectbox("Учебник:", options=["Все"] + textbooks)
 
-                with col3:
-                    if st.button("📖 Начать", key=f"start_{topic_info['topic_id']}", use_container_width=True):
-                        st.session_state.current_topic = {
-                            "textbook_id": topic_info["textbook_id"],
-                            "topic_id": topic_info["topic_id"],
-                        }
-                        st.session_state.lesson_step = "theory"
-                        st.session_state.exercise_answers = {}
-                        st.rerun()
+        with col2:
+            # Поиск по названию
+            search_query = st.text_input("Поиск по названию:", placeholder="Например: Module 1 или Past Simple")
+
+        # Применяем фильтры
+        filtered_topics = topics
+        if selected_textbook != "Все":
+            filtered_topics = [t for t in filtered_topics if t["textbook_id"] == selected_textbook]
+
+        if search_query:
+            filtered_topics = [t for t in filtered_topics if search_query.lower() in t["title"].lower()]
+
+        st.markdown("---")
+        st.markdown(f"### Найдено тем: {len(filtered_topics)}")
+
+        # Отображаем отфильтрованный список
+        if not filtered_topics:
+            st.info("Темы не найдены. Попробуйте изменить фильтр.")
+        else:
+            for topic_info in filtered_topics:
+                with st.container(border=True):
+                    col1, col2, col3 = st.columns([3, 1, 1])
+
+                    with col1:
+                        st.markdown(f"**{topic_info['title']}**")
+                        st.caption(f"Уровень: {topic_info['level']} | Упражнений: {topic_info['exercises_count']}")
+
+                    with col2:
+                        progress = _get_user_progress(user_id, topic_info["textbook_id"], topic_info["topic_id"])
+                        if progress:
+                            st.metric("Прогресс", f"{progress.score}%")
+                        else:
+                            st.caption("Не начато")
+
+                    with col3:
+                        if st.button("📖 Начать", key=f"start_{topic_info['topic_id']}", use_container_width=True):
+                            st.session_state.current_topic = {
+                                "textbook_id": topic_info["textbook_id"],
+                                "topic_id": topic_info["topic_id"],
+                            }
+                            st.session_state.lesson_step = "theory"
+                            st.session_state.exercise_answers = {}
+                            st.rerun()
 
 
 def _get_user_progress(user_id: int, textbook_id: str, topic_id: str):

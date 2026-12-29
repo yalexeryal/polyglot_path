@@ -1,0 +1,34 @@
+{
+  "metadata": {
+    "textbook_id": "enjoy_english_5",
+    "topic_id": "school_items",
+    "title": "Школьные принадлежности",
+    "level": "A0",
+    "source": "Enjoy English 5 класс, Module 1"
+  },
+  "grammar_rules": [
+    "Перед существительными в единственном числе часто используются артикли a/an.",
+    "'A' используется перед словами, начинающимися с согласного звука.",
+    "'An' используется перед словами, начинающимися с гласного звука."
+  ],
+  "vocabulary": [
+    {"en": "pen", "ru": "ручка", "phonetic": "/pen/"},
+    {"en": "pencil", "ru": "карандаш", "phonetic": "/ˈpensl/"},
+    {"en": "rubber", "ru": "ластик", "phonetic": "/ˈrʌbə/"},
+    {"en": "ruler", "ru": "линейка", "phonetic": "/ˈruːlə/"},
+    {"en": "bag", "ru": "портфель/сумка", "phonetic": "/bæɡ/"},
+    {"en": "book", "ru": "книга", "phonetic": "/bʊk/"}
+  ],
+  "exercises": [
+    {
+      "id": "ex_1",
+      "type": "fill_gap",
+      "instruction": "Выберите правильный артикль (a или an).",
+      "sentences": [
+        {"text": "It is (a/an) pen.", "answer": "a"},
+        {"text": "It is (a/an) apple.", "answer": "an"},
+        {"text": "It is (a/an) ruler.", "answer": "a"}
+      ]
+    }
+  ]
+}

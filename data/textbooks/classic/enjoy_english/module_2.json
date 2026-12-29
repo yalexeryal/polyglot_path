@@ -1,0 +1,34 @@
+{
+  "metadata": {
+    "textbook_id": "enjoy_english_5",
+    "topic_id": "module_2_faces",
+    "title": "Enjoy English 5 — Module 2: Faces and Places",
+    "level": "A2",
+    "source": "Кауфман М.Ю., Кауфман К.И. Enjoy English 5, Module 2"
+  },
+  "grammar_rules": [
+    "Для описания внешности используем глагол 'to be' (He is tall) и 'have got' (He has got blue eyes).",
+    "Прилагательные в английском языке не изменяются по родам и числам.",
+    "Порядок слов: Subject + Verb + Object (Кто + Действие + Что)."
+  ],
+  "vocabulary": [
+    {"en": "tall", "ru": "высокий", "phonetic": "/tɔːl/"},
+    {"en": "short", "ru": "низкий/короткий", "phonetic": "/ʃɔːt/"},
+    {"en": "fair hair", "ru": "светлые волосы", "phonetic": "/feə heə/"},
+    {"en": "dark eyes", "ru": "темные глаза", "phonetic": "/dɑːk aɪz/"},
+    {"en": "pretty", "ru": "симпатичная", "phonetic": "/ˈprɪti/"},
+    {"en": "handsome", "ru": "красивый (о мужчине)", "phonetic": "/ˈhænsəm/"}
+  ],
+  "exercises": [
+    {
+      "id": "ex_1",
+      "type": "fill_gap",
+      "instruction": "Опишите человека, используя have got или to be.",
+      "sentences": [
+        {"text": "She (to be) tall and slim.", "answer": "is"},
+        {"text": "He (have got) fair hair.", "answer": "has got"},
+        {"text": "They (have got) blue eyes.", "answer": "have got"}
+      ]
+    }
+  ]
+}

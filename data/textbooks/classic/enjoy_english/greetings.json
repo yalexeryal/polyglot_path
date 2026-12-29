@@ -1,0 +1,32 @@
+{
+  "metadata": {
+    "textbook_id": "enjoy_english_5",
+    "topic_id": "greetings_intro",
+    "title": "Приветствия и знакомство",
+    "level": "A0",
+    "source": "Enjoy English 5 класс, Module 1"
+  },
+  "grammar_rules": [
+    "Для приветствия используем 'Hello' или 'Hi'.",
+    "Чтобы спросить имя: 'What is your name?'.",
+    "Чтобы представиться: 'My name is...' или 'I am...'."
+  ],
+  "vocabulary": [
+    {"en": "hello", "ru": "привет", "phonetic": "/həˈləʊ/"},
+    {"en": "good morning", "ru": "доброе утро", "phonetic": "/ɡʊd ˈmɔːnɪŋ/"},
+    {"en": "name", "ru": "имя", "phonetic": "/neɪm/"},
+    {"en": "nice to meet you", "ru": "приятно познакомиться", "phonetic": "/naɪs tuː miːt juː/"},
+    {"en": "how are you", "ru": "как ты?", "phonetic": "/haʊ ɑː juː/"}
+  ],
+  "exercises": [
+    {
+      "id": "ex_1",
+      "type": "fill_gap",
+      "instruction": "Вставьте пропущенные слова.",
+      "sentences": [
+        {"text": "Hello! What is your (name)?", "answer": "name"},
+        {"text": "(Nice) to meet you!", "answer": "Nice"}
+      ]
+    }
+  ]
+}
