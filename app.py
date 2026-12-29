@@ -1,4 +1,5 @@
 import streamlit as st
+from streamlit_browser_storage import LocalStorage
 
 from database.database import init_db
 from views.auth_page import show_auth_page
@@ -8,19 +9,33 @@ from views.family_page import show_family_page
 from views.lesson_room import show_lesson_room
 from views.profile_page import show_profile_page
 
-# Инициализация БД при первом запуске
+# Инициализация БД
 init_db()
 
 # Настройки страницы
 st.set_page_config(page_title="Polyglot Path", page_icon="🌍", layout="wide")
 
-# Проверяем авторизацию
+# 🆕 Инициализация хранилища
+ls = LocalStorage(key="polyglot_path_session")
+
+def restore_session_from_storage():
+    # 🆕 Используем синтаксис словаря вместо getItem
+    user_id = ls.get("user_id")
+    if user_id:
+        st.session_state.user_id = int(user_id)
+        st.session_state.family_id = int(ls.get("family_id", 0))
+        st.session_state.user_role = ls.get("user_role", "member")
+        st.session_state.display_name = ls.get("display_name", "User")
+        st.session_state.family_name = ls.get("family_name", "")
+
+if "user_id" not in st.session_state:
+    restore_session_from_storage()
+
 if "user_id" not in st.session_state:
     show_auth_page()
 else:
     # Боковая панель с навигацией
     with st.sidebar:
-        # Информация о пользователе
         user_role = st.session_state.get("user_role", "member")
         role_emoji = {"admin": "👑", "member": "👤", "child": "👦"}.get(user_role, "👤")
         role_name = {"admin": "Администратор", "member": "Участник", "child": "Ребенок"}.get(
@@ -39,20 +54,16 @@ else:
             unsafe_allow_html=True,
         )
 
-        # Навигация
         menu = ["🏠 Главная", "🎓 Диагностика", "📚 Уроки"]
-
         if user_role == "admin":
             menu.insert(2, "👨‍👩‍👧‍👦 Семья")
-
         menu.append("👤 Профиль")
 
         choice = st.radio("Навигация", menu)
-
         st.markdown("---")
         st.caption(f"Семья: {st.session_state.get('family_name', '')}")
 
-    # Проверяем программную навигацию из dashboard
+    # Роутинг
     if "navigate_to" in st.session_state:
         nav_target = st.session_state.pop("navigate_to")
         if nav_target == "lessons":
@@ -60,7 +71,6 @@ else:
         elif nav_target == "diagnostic":
             show_diagnostic_page()
     else:
-        # Обычный роутинг через radio
         if choice == "🏠 Главная":
             show_dashboard()
         elif choice == "🎓 Диагностика":

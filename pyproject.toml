@@ -24,6 +24,9 @@ dependencies = [
     "python-dotenv>=1.0.0",        # 🆕 Для загрузки .env
     "cryptography>=41.0.0",        # 🆕 Для шифрования API-ключей в БД
     "openai>=3.74.1",
+    "streamlit-cookies-manager>=0.2.0",
+    "streamlit-extras>=1.6.0",
+    "streamlit-browser-storage>=0.3.6",
 ]
 
 [project.optional-dependencies]

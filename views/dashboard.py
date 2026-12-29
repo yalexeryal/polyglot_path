@@ -1,10 +1,11 @@
 import json
+
 import streamlit as st
 
 from database.auth import get_family_by_id, get_user_by_id
 from database.database import get_db
 from database.family_manager import get_family_members
-from database.models import DiagnosticResult, TopicProgress, StudyPlan
+from database.models import DiagnosticResult, StudyPlan, TopicProgress
 
 
 def show_dashboard():

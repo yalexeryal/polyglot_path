@@ -13,12 +13,12 @@
     "После do/does основной глагол всегда стоит в начальной форме (без окончания -s)."
   ],
   "vocabulary": [
-    {"en": "to go", "ru": "ходить, ездить"},
-    {"en": "to watch", "ru": "смотреть"},
-    {"en": "to study", "ru": "учиться, изучать"},
-    {"en": "to live", "ru": "жить"},
-    {"en": "every day", "ru": "каждый день"},
-    {"en": "usually", "ru": "обычно"}
+    {"en": "to go", "ru": "ходить, ездить", "phonetic": "/ɡəʊ/"},
+    {"en": "to watch", "ru": "смотреть", "phonetic": "/wɒtʃ/"},
+    {"en": "to study", "ru": "учиться, изучать", "phonetic": "/ˈstʌdi/"},
+    {"en": "to live", "ru": "жить", "phonetic": "/lɪv/"},
+    {"en": "every day", "ru": "каждый день", "phonetic": "/ˈevri deɪ/"},
+    {"en": "usually", "ru": "обычно", "phonetic": "/ˈjuːʒuəli/"}
   ],
   "exercises": [
     {

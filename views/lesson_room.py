@@ -132,12 +132,40 @@ def _show_theory(topic_data: dict):
     st.markdown("### 🔤 Словарь для изучения")
     vocab = topic_data.get("vocabulary", [])
     if vocab:
-        # 🆕 Красивые карточки вместо простого списка
+        import streamlit.components.v1 as components
+
         cols = st.columns(2)
         for i, word in enumerate(vocab):
             with cols[i % 2], st.container(border=True):
-                st.markdown(f"🇬🇧 **{word['en']}**")
+                phonetic = word.get("phonetic", "")
+                st.markdown(f"🇬🇧 **{word['en']}** `{phonetic}`")
                 st.markdown(f"🇷🇺 *{word['ru']}*")
+
+                # 🆕 Используем JavaScript SpeechSynthesis для воспроизведения
+                clean_word = word['en'].replace("'", "\\'")
+
+                html_code = f"""
+                    <button onclick="speak('{clean_word}')" style="
+                        background: none;
+                        border: 1px solid #ddd;
+                        border-radius: 50%;
+                        width: 30px;
+                        height: 30px;
+                        cursor: pointer;
+                        margin-top: 5px;">
+                        🔊
+                    </button>
+                    <script>
+                        function speak(text) {{
+                            const utterance = new SpeechSynthesisUtterance(text);
+                            utterance.lang = 'en-US';
+                            utterance.rate = 0.9;
+                            window.speechSynthesis.cancel();
+                            window.speechSynthesis.speak(utterance);
+                        }}
+                    </script>
+                    """
+                components.html(html_code, height=50, scrolling=False)
 
     st.markdown("---")
     col1, col2 = st.columns([1, 4])

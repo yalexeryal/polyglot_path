@@ -12,14 +12,14 @@
     "Наречия частотности ставятся перед основным глаголом, но после глагола to be.",
     "Для вопросов о расписании используем: What time...? / When...?"
   ],
-  "vocabulary": [
-    {"en": "school subject", "ru": "школьный предмет"},
-    {"en": "timetable", "ru": "расписание"},
-    {"en": "lesson", "ru": "урок"},
-    {"en": "break", "ru": "перемена"},
-    {"en": "homework", "ru": "домашнее задание"},
-    {"en": "to start", "ru": "начинаться"},
-    {"en": "to finish", "ru": "заканчиваться"}
+    "vocabulary": [
+    {"en": "school subject", "ru": "школьный предмет", "phonetic": "/skuːl ˈsʌbdʒɪkt/"},
+    {"en": "timetable", "ru": "расписание", "phonetic": "/ˈtaɪmteɪbl/"},
+    {"en": "lesson", "ru": "урок", "phonetic": "/ˈlesn/"},
+    {"en": "break", "ru": "перемена", "phonetic": "/breɪk/"},
+    {"en": "homework", "ru": "домашнее задание", "phonetic": "/ˈhəʊmwɜːk/"},
+    {"en": "to start", "ru": "начинаться", "phonetic": "/stɑːt/"},
+    {"en": "to finish", "ru": "заканчиваться", "phonetic": "/ˈfɪnɪʃ/"}
   ],
   "exercises": [
     {

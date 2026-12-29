@@ -1,6 +1,7 @@
 import streamlit as st
+from streamlit_browser_storage import LocalStorage
 
-from database.auth import join_family, login_user, register_user
+from database.auth import get_family_by_id, join_family, login_user, register_user
 
 
 def show_auth_page():
@@ -20,10 +21,25 @@ def show_auth_page():
             else:
                 result = login_user(email, password)
                 if result["success"]:
+                    # Сохраняем в session_state
                     st.session_state.user_id = result["user_id"]
                     st.session_state.family_id = result["family_id"]
                     st.session_state.user_role = result["role"]
                     st.session_state.display_name = result["display_name"]
+
+                    # 🆕 Сохраняем в браузерное хранилище (используем метод .set())
+                    ls = LocalStorage(key="polyglot_path_session")
+                    ls.set("user_id", str(result["user_id"]))
+                    ls.set("family_id", str(result["family_id"]))
+                    ls.set("user_role", result["role"])
+                    ls.set("display_name", result["display_name"])
+
+                    # Получаем имя семьи для отображения в сайдбаре
+                    family = get_family_by_id(result["family_id"])
+                    if family:
+                        ls.set("family_name", family.name)
+                        st.session_state.family_name = family.name
+
                     st.success("Вход выполнен!")
                     st.rerun()
                 else:

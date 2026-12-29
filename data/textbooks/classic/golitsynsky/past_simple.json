@@ -13,13 +13,13 @@
     "Для построения отрицаний и вопросов используется вспомогательный глагол did для всех лиц.",
     "После did основной глагол всегда стоит в начальной форме (без окончания -ed и без второй формы)."
   ],
-  "vocabulary": [
-    {"en": "yesterday", "ru": "вчера"},
-    {"en": "last week", "ru": "на прошлой неделе"},
-    {"en": "ago", "ru": "назад"},
-    {"en": "to work", "ru": "работать"},
-    {"en": "to play", "ru": "играть"},
-    {"en": "to go", "ru": "ходить, ездить (went, gone)"}
+    "vocabulary": [
+    {"en": "yesterday", "ru": "вчера", "phonetic": "/ˈjestədeɪ/"},
+    {"en": "last week", "ru": "на прошлой неделе", "phonetic": "/lɑːst wiːk/"},
+    {"en": "ago", "ru": "назад", "phonetic": "/əˈɡəʊ/"},
+    {"en": "to work", "ru": "работать", "phonetic": "/wɜːk/"},
+    {"en": "to play", "ru": "играть", "phonetic": "/pleɪ/"},
+    {"en": "to go", "ru": "ходить, ездить (went, gone)", "phonetic": "/ɡəʊ/"}
   ],
   "exercises": [
     {
